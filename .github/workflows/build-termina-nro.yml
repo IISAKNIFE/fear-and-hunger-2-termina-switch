@@ -1,0 +1,37 @@
+name: Build F2H2-nx.nro
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Get the port source
+        uses: actions/checkout@v5
+        with:
+          repository: ryseek/fear-and-hunger-2-termina-switch
+          ref: 28aca912a59e4077dd6461b366cec283b005de23
+
+      - name: Build the launcher (no game files needed)
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from build_loader import build
+          from convert import check_loader
+
+          data = build()
+          check_loader(data)
+          Path("F2H2-nx.nro").write_bytes(data)
+          PY
+
+      - name: Upload the NRO
+        uses: actions/upload-artifact@v6
+        with:
+          name: F2H2-nx
+          path: F2H2-nx.nro
+          if-no-files-found: error
